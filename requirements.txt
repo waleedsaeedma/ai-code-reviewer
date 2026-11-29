@@ -1,0 +1,20 @@
+# Versions are pinned (==) to the ones tested in .venv (same as Study Coach).
+# Built-in Python modules we also use (nothing to install): ast, subprocess, hashlib, pathlib.
+
+# --- the agent (LangGraph) ---
+langgraph==1.2.12                    # nodes, edges, Send (parallel), interrupt, InMemorySaver
+
+# --- LangChain parts ---
+langchain-core==1.6.6                # messages, structured output, fake embeddings for tests
+langchain-openai==1.6.7              # ChatOpenAI (the agents) + OpenAIEmbeddings (the code index)
+langchain-chroma==1.1.0              # connect LangChain to Chroma (the code index)
+
+# --- data shapes + config ---
+pydantic==2.13.5                     # Finding, ReviewItem, Skill
+python-dotenv==1.2.4                 # load the API key from .env
+
+# --- UI ---
+streamlit==1.64.0                    # the review page (a door around the brain)
+
+# --- tests ---
+pytest==9.1.1                        # run all tests with one command: pytest

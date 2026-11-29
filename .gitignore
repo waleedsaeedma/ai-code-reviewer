@@ -1,0 +1,16 @@
+# secrets — never on GitHub
+.env
+
+# virtual environment (rebuilt with: pip install -r requirements.txt)
+.venv/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# the code index (Chroma) — rebuilt automatically from the projects
+data/
+
+# chat history (private notes)
+CONVERSATION_HISTORY.md
