@@ -35,9 +35,11 @@ export async function run(): Promise<void> {
   const file = vscode.Uri.file(path.join(project!, "app.py"));
   const marks = vscode.languages.getDiagnostics(file).filter((d) => d.source === "Context Code Reviewer");
   for (const m of marks) say(`  mark on VS Code line ${m.range.start.line} (= line ${m.range.start.line + 1}): ${m.message.split("\n")[0]}`);
-  // app.py line 5 is `print("debug key:", key)`  →  VS Code line 4
-  check(marks.some((m) => m.range.start.line === 4), "a mark sits on the print line (line 5 → VS Code line 4)");
-  check(marks.some((m) => m.severity === vscode.DiagnosticSeverity.Error), "the printed key is a red (high) mark");
+  // app.py line 6 is `print("debug key:", key)`  →  VS Code line 5
+  const printMark = marks.find((m) => m.range.start.line === 5);
+  check(printMark !== undefined, "a mark sits on the print line (line 6 → VS Code line 5)");
+  check(printMark!.severity === vscode.DiagnosticSeverity.Error, "the printed key is a red (high) mark");
+  check(/key|secret/i.test(printMark!.message), "the mark talks about the key");
   check(marks.every((m) => /^#\d+$/.test(String(m.code))), "every mark carries its finding number");
   say("ALL PASSED");
 }

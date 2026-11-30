@@ -1,0 +1,13 @@
+# What is NOT inside the .vsix (people only need the compiled code, the media and the Python brain)
+src/**
+test/**
+out/test/**
+scripts/**
+**/*.map
+**/*.ts
+tsconfig.json
+node_modules/**
+python/**/__pycache__/**
+python/**/*.pyc
+.vscode/**
+*.vsix

@@ -4,6 +4,30 @@ An AI code reviewer for Python projects, built with LangGraph. Two specialist ag
 
 It is based on the ideas in DeepLearning.AI's *AI Code Review* short course. The main idea is that **context matters more than the model**: a reviewer that sees your rules and the code around a change finds real bugs, and one that sees only the diff mostly makes noise.
 
+## Use it in VS Code: Context Code Reviewer
+
+The easiest way to use the reviewer is the VS Code extension. Findings appear as colored lines in your code, in a sidebar list and in the Problems panel. You mark them with the lightbulb (`Ctrl+.`), ask questions in a chat panel, and submit the genuine bugs to `ai_review/BUGS.md`.
+
+**Install:**
+1. Download `ai-code-reviewer-2.0.0.vsix` from the [latest release](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest).
+2. In VS Code, open the Extensions view, click `…` → **Install from VSIX…**, and pick the file.
+3. Open a Python project (a git repository) and click the 🔍 icon in the left bar.
+
+**First run:** you need Python 3.10+ and your own OpenAI API key.
+- The key is stored in VS Code's secret storage.
+- The extension builds its own private Python environment. This happens once and takes 5–20 minutes, depending on your internet connection.
+
+**What you can review:**
+- uncommitted work
+- this branch compared with `main`
+- a GitHub pull request (needs the `gh` CLI)
+- one file
+- the whole project
+
+You always see the price before a review starts. Your code goes only to OpenAI, through a small server on your own computer that only accepts its own connections.
+
+The extension's code is in [`extension/`](extension/) (TypeScript), and the server it talks to is [`doors/server.py`](doors/server.py) (FastAPI).
+
 ## What it does
 
 1. **Review changes** (everything not pushed yet, or not on `main`) or **review a whole project**.
@@ -85,8 +109,10 @@ The page offers to create `PROJECT_CONTEXT.md` from `templates/` when it is miss
 ## Tests and evals
 
 ```bash
-.venv\Scripts\python -m pytest                       # 88 tests, fake LLM + fake embeddings, no API cost
+.venv\Scripts\python -m pytest                       # 113 tests, fake LLM + fake embeddings, no API cost
 .venv\Scripts\python evals\planted_bugs.py           # real LLM, a few cents
+cd extension && npm test                             # 28 extension tests (TypeScript, node:test)
+node extension/scripts/integration.mjs               # the extension inside a real VS Code, ~1 cent
 ```
 
 `evals/planted_bugs.py` plants 10 bugs of known severity in a temporary copy of a project and checks what the reviewer finds. The copy is a sibling folder by default, or a path you pass. Results on the Study Coach project:
@@ -101,18 +127,22 @@ The page offers to create `PROJECT_CONTEXT.md` from `templates/` when it is miss
 
 ## Roadmap
 
-- **v2**:
+- **v2** (done): the VS Code extension *Context Code Reviewer*.
+- **v2.x**:
   - tune the prompts with the eval (catch small lows without adding noise),
   - "Suggest skills": turn recurring bugs in `BUGS.md` into new skills,
+  - a lighter vector store for a faster first setup,
   - optional auto-fix,
   - more specialist agents if the eval shows they help.
-- **v3**: a GitHub door that comments on pull requests.
+- **v3**: a browser extension that adds a review button to GitHub pull requests.
 
 ## Project layout
 
 ```
 reviewer/   state, merge, context_engine, project_files, prompts, agents, nodes, graph
-doors/      git_items (git → review items, cost estimate), app (Streamlit page)
+doors/      git_items (git → review items: uncommitted, branch, PR, file, project; cost),
+            server (FastAPI, for the extension), app (Streamlit page)
+extension/  the VS Code extension (TypeScript): src/, media/, test/, scripts/
 evals/      planted_bugs.py
 templates/  PROJECT_CONTEXT.md, skill.md
 tests/      one test file per module

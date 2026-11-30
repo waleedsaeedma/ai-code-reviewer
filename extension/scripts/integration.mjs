@@ -22,7 +22,7 @@ git("init", "-q", "-b", "main");
 git("add", ".");
 git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "clean");
 fs.writeFileSync(path.join(project, "app.py"),
-  'import os\n\n\ndef start():\n    print("debug key:", key)\n    key = os.getenv("OPENAI_API_KEY")\n    return 1\n');
+  'import os\n\n\ndef start():\n    key = os.getenv("OPENAI_API_KEY")\n    print("debug key:", key)\n    return 1\n');
 
 // the VS Code program (next to the "code" command)
 const codeCmd = execFileSync(process.platform === "win32" ? "where" : "which", ["code"]).toString().split(/\r?\n/)[0].trim();

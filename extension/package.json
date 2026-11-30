@@ -5,9 +5,14 @@
   "version": "2.0.0",
   "publisher": "waleedsaeedma",
   "license": "MIT",
+  "icon": "media/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/waleedsaeedma/ai-code-reviewer"
+  },
+  "homepage": "https://github.com/waleedsaeedma/ai-code-reviewer#readme",
+  "bugs": {
+    "url": "https://github.com/waleedsaeedma/ai-code-reviewer/issues"
   },
   "engines": {
     "vscode": "^1.90.0"
@@ -96,7 +101,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "tsc -p ./ && node --test \"out/test/**/*.test.js\"",
-    "package": "node scripts/package.mjs && vsce package"
+    "package": "tsc -p ./ && node scripts/package.mjs && vsce package"
   },
   "devDependencies": {
     "@types/node": "~20.19.0",
