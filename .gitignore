@@ -20,3 +20,6 @@ extension/node_modules/
 extension/out/
 extension/python/
 *.vsix
+
+# raw screen recordings (big); only the finished GIFs/PNGs in docs/media/ are kept
+docs/media/raw/

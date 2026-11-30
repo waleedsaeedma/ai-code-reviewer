@@ -1,17 +1,36 @@
-# AI Code Reviewer
+# AI Code Reviewer: *Context Code Reviewer* for VS Code
 
-An AI code reviewer for Python projects, built with LangGraph. Two specialist agents review your code in parallel, each with selective context from your own repository. You then question the findings, decide which ones are real, and save the genuine bugs to a checklist.
+AI code review for Python, inside VS Code. Two specialist agents review your code in parallel:
 
-It is based on the ideas in DeepLearning.AI's *AI Code Review* short course. The main idea is that **context matters more than the model**: a reviewer that sees your rules and the code around a change finds real bugs, and one that sees only the diff mostly makes noise.
+- a **security agent**
+- a **project-patterns agent**
 
-## Use it in VS Code: Context Code Reviewer
+Each agent gets selective context from your own repository. You question the findings, decide which ones are real, and save the genuine bugs to a checklist.
 
-The easiest way to use the reviewer is the VS Code extension. Findings appear as colored lines in your code, in a sidebar list and in the Problems panel. You mark them with the lightbulb (`Ctrl+.`), ask questions in a chat panel, and submit the genuine bugs to `ai_review/BUGS.md`.
+**[Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=waleedsaeed.context-code-reviewer)** · [Download the .vsix](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest)
+
+### ▶ Demo (73 seconds, no sound)
+
+<!-- DEMO-VIDEO: replaced by the GitHub video link so it plays right here -->
+[**Watch the demo video**](docs/media/context-code-reviewer-demo.mp4): install → API key → review → hover → lightbulb → chat → Submit.
+
+| Findings in your code | The problem, the fix, the rule |
+|---|---|
+| ![Findings as colored lines and a sidebar list](docs/media/findings.png) | ![Hovering a finding](docs/media/hover.png) |
+| **Decide with the lightbulb (`Ctrl+.`)** | **Ask the reviewer** |
+| ![Lightbulb: genuine / not a bug / ask](docs/media/lightbulb.png) | ![The chat panel answers a question](docs/media/chat.png) |
+
+It is based on the ideas in DeepLearning.AI's *AI Code Review* short course (with Qodo). The main idea is that **context matters more than the model**: a reviewer that sees your rules and the code around a change finds real bugs, and one that sees only the diff mostly makes noise.
+
+## Use it in VS Code
+
+Findings appear as colored lines in your code, in a sidebar list and in the Problems panel. You mark them with the lightbulb (`Ctrl+.`), ask questions in a chat panel, and submit the genuine bugs to `ai_review/BUGS.md`.
 
 **Install:**
-1. Download `context-code-reviewer-2.0.0.vsix` from the [latest release](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest).
-2. In VS Code, open the Extensions view, click `…` → **Install from VSIX…**, and pick the file.
-3. Open a Python project (a git repository) and click the 🔍 icon in the left bar.
+1. In VS Code, open the Extensions view (`Ctrl+Shift+X`), search **Context Code Reviewer**, and click **Install**.
+
+   Or: download the `.vsix` from the [latest release](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest), click `…` → **Install from VSIX…** in the Extensions view, and pick the file.
+2. Open a Python project (a git repository) and click the 🔍 icon in the left bar.
 
 **First run:** you need Python 3.10+ and your own OpenAI API key.
 - The key is stored in VS Code's secret storage.

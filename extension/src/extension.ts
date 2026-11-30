@@ -225,7 +225,7 @@ async function askAbout(arg: unknown): Promise<void> {
   await chat.prefill(id ? `About #${id}: ` : "");
 }
 
-async function submit(): Promise<void> {
+async function submit(confirmFirst = true): Promise<void> {
   const review = session.review;
   if (!review) return;
   const t = session.verdicts.tally(review.findings.map((f) => f.id));
@@ -233,11 +233,13 @@ async function submit(): Promise<void> {
     vscode.window.showInformationMessage("Mark findings first: ✅ genuine or ❌ not a bug (💡 on the line, or the buttons in the list).");
     return;
   }
-  const choice = await vscode.window.showInformationMessage(
-    `Submit: ${t.genuine} genuine → BUGS.md, ${t.notBug} not a bug.`,
-    { modal: true, detail: t.open ? `${t.open} finding(s) are not marked: they are skipped.` : undefined },
-    "Submit");
-  if (choice !== "Submit") return;
+  if (confirmFirst) {
+    const choice = await vscode.window.showInformationMessage(
+      `Submit: ${t.genuine} genuine → BUGS.md, ${t.notBug} not a bug.`,
+      { modal: true, detail: t.open ? `${t.open} finding(s) are not marked: they are skipped.` : undefined },
+      "Submit");
+    if (choice !== "Submit") return;
+  }
   try {
     const { verdicts, reasons } = session.verdicts.payload();
     const result = await review.client.submit(review.id, verdicts, reasons);
@@ -263,9 +265,12 @@ async function newReview(context: vscode.ExtensionContext): Promise<void> {
   if (choice) await review(context, choice.target);
 }
 
-/** Returned by activate() — ONLY for the automatic test inside VS Code (no dialogs to click). */
+/** Returned by activate() — ONLY for the automatic test and the demo recording (no dialogs to click). */
 export interface TestingApi {
   review(project: string, target: Target): Promise<ActiveReview | undefined>;
+  mark(id: number, verdict: "genuine" | "not_bug" | undefined, reason?: string): void;
+  ask(question: string): Promise<void>;
+  submit(): Promise<void>;
 }
 
 export function activate(context: vscode.ExtensionContext): { testing: TestingApi } {
@@ -316,7 +321,7 @@ export function activate(context: vscode.ExtensionContext): { testing: TestingAp
     vscode.commands.registerCommand("aiReview.markGenuine", markGenuine),
     vscode.commands.registerCommand("aiReview.markNotBug", markNotBug),
     vscode.commands.registerCommand("aiReview.askAbout", askAbout),
-    vscode.commands.registerCommand("aiReview.submit", submit),
+    vscode.commands.registerCommand("aiReview.submit", () => submit()),
     vscode.commands.registerCommand("aiReview.clearReview", clearReview),
     vscode.commands.registerCommand("aiReview.newReview", () => newReview(context)),
     // a new model only works after a restart of the server (it reads the setting when it starts)
@@ -350,6 +355,9 @@ export function activate(context: vscode.ExtensionContext): { testing: TestingAp
         const prep = await client.prepare(project, target);
         return runReview(client, project, prep, ui, { confirm: false });
       },
+      mark: (id, verdict, reason) => session.mark(id, verdict, reason),
+      ask: (question) => chat.ask(question),
+      submit: () => submit(false),
     },
   };
 }

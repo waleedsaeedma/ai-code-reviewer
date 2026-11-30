@@ -53,7 +53,8 @@ export class ChatView implements vscode.WebviewViewProvider {
     if (message.type === "ask" && message.text?.trim()) return this.ask(message.text.trim());
   }
 
-  private async ask(question: string): Promise<void> {
+  /** Ask a question (from the page's Ask button — or the automatic demo recording). */
+  async ask(question: string): Promise<void> {
     const review = this.session.review;
     if (!review || this.thinking) return;
     this.messages.push({ role: "user", html: `<p>${escapeHtml(question)}</p>` });
