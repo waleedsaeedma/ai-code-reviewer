@@ -3,7 +3,7 @@
   "displayName": "Context Code Reviewer",
   "description": "Specialist AI agents (security + project patterns) review your Python changes with context from your own repository.",
   "version": "2.0.0",
-  "publisher": "waleedsaeedma",
+  "publisher": "waleedsaeed",
   "license": "MIT",
   "icon": "media/icon.png",
   "repository": {

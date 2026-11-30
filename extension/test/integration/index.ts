@@ -19,7 +19,7 @@ export async function run(): Promise<void> {
   const project = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   check(project !== undefined, "a test project is open");
 
-  const extension = vscode.extensions.getExtension("waleedsaeedma.ai-code-reviewer");
+  const extension = vscode.extensions.getExtension("waleedsaeed.ai-code-reviewer");
   check(extension !== undefined, "the extension is installed in this window");
   const api = (await extension!.activate()) as { testing: { review: Function } };
 
