@@ -1,0 +1,14 @@
+{
+  // F5 = "Run Context Code Reviewer": opens a test VS Code window with the extension loaded.
+  // Compile first (npm run compile in extension/) — I do that after every build step.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Context Code Reviewer",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/extension"],
+      "outFiles": ["${workspaceFolder}/extension/out/**/*.js"]
+    }
+  ]
+}

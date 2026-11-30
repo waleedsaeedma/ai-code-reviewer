@@ -75,8 +75,10 @@ class Skill(BaseModel):
 
 class ReviewState(TypedDict, total=False):
     # input (from the door)
-    mode: Literal["changes", "project"]
-    project_dir: str
+    mode: str                                  # "changes", "project", "pr", "file" … (shown in BUGS.md)
+    project_dir: str                           # where the CODE is (for a PR: a temporary worktree)
+    home_dir: str                              # the project YOU own: ai_review/ is read and written here
+                                               # (missing = same as project_dir)
     items: list[ReviewItem]
     why: str                                   # commit messages, or the README in project mode
     project_files: list[str]                   # all .py files of the project → kept in the code index

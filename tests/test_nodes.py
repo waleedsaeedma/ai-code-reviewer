@@ -99,6 +99,33 @@ def test_code_around_edges(project):
     assert "file not found" in nodes.code_around(str(project), "gone.py", 1)
 
 
+# ---------- home_dir: code in one folder, ai_review/ in another (PR reviews) ----------
+
+def test_load_project_reads_rules_from_home(project, tmp_path, monkeypatch):
+    class FakeIndex:
+        def update(self, files): pass
+    monkeypatch.setattr(nodes, "get_index", lambda d: FakeIndex())
+    worktree = tmp_path / "worktree"                                   # code only, no ai_review/
+    worktree.mkdir()
+    out = nodes.load_project({"project_dir": str(worktree), "home_dir": str(project), "project_files": []})
+    assert "Never log keys." in out["project_context"]                 # read from YOUR project
+
+
+def test_bugs_are_saved_in_home_not_in_the_worktree(project, tmp_path):
+    worktree = tmp_path / "worktree"
+    worktree.mkdir()
+    nodes.save_results({"project_dir": str(worktree), "home_dir": str(project), "mode": "pr",
+                        "findings": [make(1, 5)], "verdicts": {1: "genuine"}, "reasons": {}})
+    assert (project / "ai_review" / "BUGS.md").exists()                 # in YOUR project ✅
+    assert not (worktree / "ai_review").exists()                        # nothing in the temp folder
+
+
+def test_without_home_dir_everything_stays_in_project_dir(project):
+    nodes.save_results({"project_dir": str(project), "mode": "changes",
+                        "findings": [make(1, 5)], "verdicts": {1: "genuine"}, "reasons": {}})
+    assert (project / "ai_review" / "BUGS.md").exists()
+
+
 # ---------- save_results ----------
 
 def test_save_results(project):

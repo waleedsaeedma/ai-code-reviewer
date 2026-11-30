@@ -1,6 +1,7 @@
 """git_items in a TEMPORARY git repo (tmp_path) — your real projects are never touched."""
 
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -123,3 +124,117 @@ def test_estimate_cost_grows_with_files(repo):
 def test_not_a_git_repo(tmp_path):
     with pytest.raises(GitError, match="not a git repository"):
         changed_items(tmp_path)
+
+
+# ---------- v2 targets: uncommitted / branch / file / pr ----------
+
+from doors import git_items
+from doors.git_items import list_prs, prepare
+
+
+def with_remote(repo, tmp_path):
+    """A fake GitHub: a bare repo as "origin", with main pushed."""
+    remote = tmp_path / "remote.git"
+    run(tmp_path, "init", "-q", "--bare", str(remote))
+    run(repo, "remote", "add", "origin", str(remote))
+    run(repo, "push", "-q", "-u", "origin", "main")
+    return remote
+
+
+def test_uncommitted_ignores_commits(repo, tmp_path):
+    with_remote(repo, tmp_path)
+    (repo / "app" / "main.py").write_text(APP + "\n\ndef c():\n    return 3\n", encoding="utf-8")
+    commit(repo, "committed, not pushed")                    # a commit: must NOT count
+    (repo / "app" / "extra.py").write_text("x = 1\n", encoding="utf-8")   # new, not committed
+    review = prepare(repo, {"kind": "uncommitted"})
+    assert [i.file for i in review["items"]] == ["app/extra.py"]
+    assert review["home_dir"] == review["project_dir"]
+
+
+def test_uncommitted_sees_staged_and_unstaged(repo):
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return 11"), encoding="utf-8")
+    run(repo, "add", "app/main.py")                          # staged
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return 11").replace("return 2", "return 22"),
+                                          encoding="utf-8")  # + a not-staged change
+    [item] = prepare(repo, {"kind": "uncommitted"})["items"]
+    assert item.changed_lines == [2, 6]
+
+
+def test_branch_is_committed_changes_since_main(repo):
+    run(repo, "checkout", "-q", "-b", "feature")
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return 11"), encoding="utf-8")
+    commit(repo, "Make a() return 11")
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return 11").replace("return 2", "x"),
+                                          encoding="utf-8")  # uncommitted: not part of a PR
+    review = prepare(repo, {"kind": "branch"})
+    [item] = review["items"]
+    assert item.changed_lines == [2]
+    assert review["why"] == "- Make a() return 11"
+
+
+def test_branch_on_main_explains(repo):
+    with pytest.raises(GitError, match="You are on main"):
+        prepare(repo, {"kind": "branch"})
+
+
+def test_one_file(repo):
+    [item] = prepare(repo, {"kind": "file", "file": "app\main.py"})["items"]   # Windows slash is fine
+    assert item.file == "app/main.py" and item.kind == "file"
+    with pytest.raises(GitError, match="Only Python"):
+        prepare(repo, {"kind": "file", "file": "README.md"})
+
+
+def test_typed_why_wins(repo):
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return 11"), encoding="utf-8")
+    assert prepare(repo, {"kind": "uncommitted", "why": "Fix a()"})["why"] == "Fix a()"
+
+
+@pytest.fixture
+def pr_repo(repo, tmp_path, monkeypatch):
+    """main on the fake GitHub + PR #12 (branch 'feature' pushed as refs/pull/12/head)."""
+    with_remote(repo, tmp_path)
+    run(repo, "checkout", "-q", "-b", "feature")
+    (repo / "app" / "main.py").write_text(APP + "\n\ndef c():\n    return 3\n", encoding="utf-8")
+    commit(repo, "Add c()")
+    run(repo, "push", "-q", "origin", "feature:refs/pull/12/head")
+    run(repo, "checkout", "-q", "main")
+    # you are back on main, with your OWN uncommitted work that must stay untouched
+    (repo / "app" / "main.py").write_text(APP.replace("return 1", "return MINE"), encoding="utf-8")
+    monkeypatch.setattr(git_items, "pr_info", lambda d, n: {
+        "title": f"PR {n} title", "body": "Adds c() for the quiz.", "baseRefName": "main"})
+    return repo
+
+
+def test_pr_review_uses_a_worktree(pr_repo, tmp_path):
+    data = tmp_path / "data"
+    review = prepare(pr_repo, {"kind": "pr", "pr_number": 12}, data_dir=data)
+    [item] = review["items"]
+    assert item.changed_lines[-2:] == [9, 10]                        # the PR's lines (def c)
+    assert review["why"].startswith("PR #12: PR 12 title")
+    worktree = Path(review["project_dir"])
+    assert worktree.parent == data / "worktrees"                      # code: in the worktree
+    assert review["home_dir"] == str(pr_repo.resolve())               # ai_review/: YOUR project
+    assert "def c()" in (worktree / "app" / "main.py").read_text(encoding="utf-8")
+    assert "return MINE" in (pr_repo / "app" / "main.py").read_text(encoding="utf-8")   # untouched ✅
+    assert review["project_files"] == ["app/__init__.py", "app/main.py"]
+
+
+def test_next_pr_reuses_the_worktree(pr_repo, tmp_path):
+    data = tmp_path / "data"
+    first = prepare(pr_repo, {"kind": "pr", "pr_number": 12}, data_dir=data)
+    run(pr_repo, "push", "-q", "origin", "main:refs/pull/13/head")    # PR 13 = no changes
+    second = prepare(pr_repo, {"kind": "pr", "pr_number": 13}, data_dir=data)
+    assert first["project_dir"] == second["project_dir"]              # same folder, reused
+    assert second["items"] == []
+    assert "def c()" not in (Path(second["project_dir"]) / "app" / "main.py").read_text(encoding="utf-8")
+
+
+def test_list_prs(repo, monkeypatch):
+    monkeypatch.setattr(git_items, "gh", lambda d, *a: '[{"number": 12, "title": "Add c", "headRefName": "feature"}]')
+    assert list_prs(repo) == [{"number": 12, "title": "Add c", "branch": "feature"}]
+
+
+def test_missing_gh_is_explained(repo, monkeypatch):
+    monkeypatch.setattr(git_items.shutil, "which", lambda name: None)
+    with pytest.raises(GitError, match="GitHub CLI"):
+        list_prs(repo)

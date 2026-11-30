@@ -14,3 +14,9 @@ data/
 
 # chat history (private notes)
 CONVERSATION_HISTORY.md
+
+# VS Code extension: downloaded tools, compiled JavaScript, copied brain, packages
+extension/node_modules/
+extension/out/
+extension/python/
+*.vsix

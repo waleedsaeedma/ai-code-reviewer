@@ -16,5 +16,9 @@ python-dotenv==1.2.4                 # load the API key from .env
 # --- UI ---
 streamlit==1.64.0                    # the review page (a door around the brain)
 
+# --- the server for the VS Code extension (same versions as Study Coach) ---
+fastapi==0.142.2                     # doors/server.py: the HTTP API the extension calls
+uvicorn==0.54.0                      # runs the FastAPI server
+
 # --- tests ---
 pytest==9.1.1                        # run all tests with one command: pytest

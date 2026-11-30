@@ -19,11 +19,11 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_openai import OpenAIEmbeddings
 
-from reviewer import EMBED_MODEL
+from reviewer import DATA_DIR, EMBED_MODEL
 from reviewer.state import ReviewItem
 
 BUILTINS = set(dir(builtins))     # print, len, open ... — not interesting as "called functions"
-INDEX_DIR = Path(__file__).resolve().parent.parent / "data" / "index"   # AI_Code_Reviewer/data/index
+INDEX_DIR = DATA_DIR / "index"    # default: AI_Code_Reviewer/data/index (the extension uses its own folder)
 MAX_EMBED_CHARS = 6000            # very long code is cut before embedding (model input limit)
 MAX_CONTEXT_CHARS = 12000         # the context one agent gets for one file (≈ 3000 tokens)
 

@@ -27,16 +27,20 @@ MAX_CODE_FINDINGS = 5     # code of at most this many findings per question
 
 # ---------- 1. load_project ----------
 
+def home(state: ReviewState) -> str:
+    """The folder with ai_review/ in it. Usually the code folder; for a PR review it is YOUR project."""
+    return state.get("home_dir") or state["project_dir"]
+
+
 def load_project(state: ReviewState) -> dict:
     """Read the project's ai_review/ files and bring the code index up to date."""
-    project_dir = state["project_dir"]
     errors = []
     try:
-        get_index(project_dir).update(state.get("project_files", []))
+        get_index(state["project_dir"]).update(state.get("project_files", []))   # index the CODE
     except Exception as error:
         errors.append(f"The code index could not be updated, agents get less context ({error})")
-    return {"project_context": read_project_context(project_dir),
-            "skills": load_skills(project_dir),
+    return {"project_context": read_project_context(home(state)),                # YOUR rules
+            "skills": load_skills(home(state)),
             "errors": errors}
 
 
@@ -117,8 +121,11 @@ def answer_question(state: ReviewState) -> dict:
 # ---------- 5. save_results ----------
 
 def save_results(state: ReviewState) -> dict:
-    """✅ genuine → BUGS.md.  ❌ not a bug + a reason → Accepted choices.  Unmarked → nothing."""
-    project_dir = state["project_dir"]
+    """✅ genuine → BUGS.md.  ❌ not a bug + a reason → Accepted choices.  Unmarked → nothing.
+
+    Written to home(state): for a PR review that is YOUR project, never the temporary worktree.
+    """
+    project_dir = home(state)
     by_id = {f.id: f for f in state.get("findings", [])}
     verdicts, reasons = state.get("verdicts", {}), state.get("reasons", {})
 

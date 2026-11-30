@@ -1,0 +1,108 @@
+{
+  "name": "ai-code-reviewer",
+  "displayName": "Context Code Reviewer",
+  "description": "Specialist AI agents (security + project patterns) review your Python changes with context from your own repository.",
+  "version": "2.0.0",
+  "publisher": "waleedsaeedma",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/waleedsaeedma/ai-code-reviewer"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Linters", "Machine Learning", "Other"],
+  "keywords": ["code review", "ai", "security", "python", "langgraph"],
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "aiReview", "title": "Context Code Reviewer", "icon": "media/icon.svg" }
+      ]
+    },
+    "views": {
+      "aiReview": [
+        { "id": "aiReview.findings", "name": "Findings" },
+        { "id": "aiReview.chat", "name": "Ask the reviewer", "type": "webview" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aiReview.findings",
+        "contents": "Specialist AI agents (security + your project's patterns) review your Python code, using context from your own repository.\n[Review uncommitted work](command:aiReview.reviewUncommitted)\n[Review this branch](command:aiReview.reviewBranch)\n[Review a pull request](command:aiReview.reviewPullRequest)\n[Review this file](command:aiReview.reviewFile)\n[Review whole project](command:aiReview.reviewProject)\nYou always see the price before anything runs. Your code goes only to OpenAI, with your own API key."
+      }
+    ],
+    "commands": [
+      { "command": "aiReview.reviewUncommitted", "title": "Review uncommitted work", "category": "AI Review" },
+      { "command": "aiReview.reviewBranch", "title": "Review this branch (vs main)", "category": "AI Review" },
+      { "command": "aiReview.reviewPullRequest", "title": "Review a pull request", "category": "AI Review" },
+      { "command": "aiReview.reviewFile", "title": "Review this file", "category": "AI Review" },
+      { "command": "aiReview.reviewProject", "title": "Review whole project", "category": "AI Review" },
+      { "command": "aiReview.changeApiKey", "title": "Change OpenAI API key", "category": "AI Review" },
+      { "command": "aiReview.showLog", "title": "Show log", "category": "AI Review" },
+      { "command": "aiReview.newReview", "title": "New review…", "category": "AI Review", "icon": "$(add)" },
+      { "command": "aiReview.submit", "title": "Submit verdicts", "category": "AI Review", "icon": "$(check-all)" },
+      { "command": "aiReview.clearReview", "title": "Clear findings", "category": "AI Review", "icon": "$(clear-all)" },
+      { "command": "aiReview.markGenuine", "title": "Mark as genuine", "category": "AI Review", "icon": "$(pass)" },
+      { "command": "aiReview.markNotBug", "title": "Mark as not a bug…", "category": "AI Review", "icon": "$(circle-slash)" },
+      { "command": "aiReview.askAbout", "title": "Ask about this finding", "category": "AI Review", "icon": "$(comment-discussion)" },
+      { "command": "aiReview.openFinding", "title": "Open finding", "category": "AI Review" }
+    ],
+    "configuration": {
+      "title": "Context Code Reviewer",
+      "properties": {
+        "aiReview.model": {
+          "type": "string",
+          "default": "gpt-6.1-terra",
+          "description": "The OpenAI model the specialist agents use. Cheaper: gpt-6-luna. Stronger: gpt-6.2-sol."
+        },
+        "aiReview.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional: the Python 3.10+ to build the reviewer's private environment with. Empty = found automatically."
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        { "command": "aiReview.submit", "when": "view == aiReview.findings && aiReview.hasReview", "group": "navigation@1" },
+        { "command": "aiReview.newReview", "when": "view == aiReview.findings", "group": "navigation@2" },
+        { "command": "aiReview.clearReview", "when": "view == aiReview.findings && aiReview.hasReview", "group": "navigation@3" }
+      ],
+      "view/item/context": [
+        { "command": "aiReview.markGenuine", "when": "view == aiReview.findings && viewItem == finding", "group": "inline@1" },
+        { "command": "aiReview.markNotBug", "when": "view == aiReview.findings && viewItem == finding", "group": "inline@2" },
+        { "command": "aiReview.askAbout", "when": "view == aiReview.findings && viewItem == finding", "group": "inline@3" }
+      ],
+      "commandPalette": [
+        { "command": "aiReview.markGenuine", "when": "false" },
+        { "command": "aiReview.markNotBug", "when": "false" },
+        { "command": "aiReview.askAbout", "when": "aiReview.hasReview" },
+        { "command": "aiReview.openFinding", "when": "false" },
+        { "command": "aiReview.submit", "when": "aiReview.hasReview" },
+        { "command": "aiReview.clearReview", "when": "aiReview.hasReview" }
+      ],
+      "explorer/context": [
+        { "command": "aiReview.reviewFile", "when": "resourceExtname == .py", "group": "aiReview" }
+      ],
+      "editor/context": [
+        { "command": "aiReview.reviewFile", "when": "resourceLangId == python", "group": "aiReview" }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test \"out/test/**/*.test.js\"",
+    "package": "node scripts/package.mjs && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "~20.19.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.6.0",
+    "ovsx": "^0.10.0",
+    "typescript": "~5.9.0"
+  }
+}

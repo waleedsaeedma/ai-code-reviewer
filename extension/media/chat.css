@@ -1,0 +1,27 @@
+/* The chat panel. Every color comes from VS Code's theme variables, so it fits light AND dark themes. */
+body { padding: 0 10px 10px; color: var(--vscode-foreground); font-family: var(--vscode-font-family);
+       font-size: var(--vscode-font-size); display: flex; flex-direction: column; gap: 8px; }
+#summary { padding: 6px 8px; border-radius: 4px; background: var(--vscode-editorWidget-background);
+           border: 1px solid var(--vscode-widget-border, transparent); }
+#messages { display: flex; flex-direction: column; gap: 8px; }
+.hint { color: var(--vscode-descriptionForeground); font-style: italic; }
+.msg { padding: 6px 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+.user { align-self: flex-end; max-width: 90%; background: var(--vscode-button-secondaryBackground);
+        color: var(--vscode-button-secondaryForeground); }
+.assistant { background: var(--vscode-editorWidget-background); border-left: 3px solid var(--vscode-focusBorder); }
+.note { color: var(--vscode-descriptionForeground); border-left: 3px solid var(--vscode-charts-green); }
+pre { background: var(--vscode-textCodeBlock-background); padding: 6px; border-radius: 3px; overflow-x: auto; margin: 4px 0; }
+code { font-family: var(--vscode-editor-font-family); font-size: 0.95em; }
+textarea { width: 100%; box-sizing: border-box; min-height: 52px; resize: vertical; padding: 6px;
+           color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+           border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; font-family: inherit; }
+textarea:focus { outline: 1px solid var(--vscode-focusBorder); }
+.row { display: flex; gap: 6px; }
+button { flex: 1; padding: 5px 8px; border: none; border-radius: 3px; cursor: pointer;
+         color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+button:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
+button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.thinking { color: var(--vscode-descriptionForeground); }
