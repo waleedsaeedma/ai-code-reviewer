@@ -9,7 +9,7 @@ It is based on the ideas in DeepLearning.AI's *AI Code Review* short course. The
 The easiest way to use the reviewer is the VS Code extension. Findings appear as colored lines in your code, in a sidebar list and in the Problems panel. You mark them with the lightbulb (`Ctrl+.`), ask questions in a chat panel, and submit the genuine bugs to `ai_review/BUGS.md`.
 
 **Install:**
-1. Download `ai-code-reviewer-2.0.0.vsix` from the [latest release](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest).
+1. Download `context-code-reviewer-2.0.0.vsix` from the [latest release](https://github.com/waleedsaeedma/ai-code-reviewer/releases/latest).
 2. In VS Code, open the Extensions view, click `…` → **Install from VSIX…**, and pick the file.
 3. Open a Python project (a git repository) and click the 🔍 icon in the left bar.
 

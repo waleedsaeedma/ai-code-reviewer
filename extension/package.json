@@ -1,5 +1,5 @@
 {
-  "name": "ai-code-reviewer",
+  "name": "context-code-reviewer",
   "displayName": "Context Code Reviewer",
   "description": "Specialist AI agents (security + project patterns) review your Python changes with context from your own repository.",
   "version": "2.0.0",
