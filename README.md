@@ -61,29 +61,46 @@ The extension's code is in [`extension/`](extension/) (TypeScript), and the serv
 
 ## How it works
 
-```
-doors/  (git + the page)                reviewer/  (the brain)
-┌──────────────┐  items + why   ┌────────────────────────────────────────────────┐
-│ git_items.py │ ─────────────▶ │ load_project ─Send─▶ security_agent × files    │
-└──────────────┘                │                └───▶ pattern_agent  × files    │
-┌──────────────┐  your reply    │        merge_results ◀── (reducer joins lists) │
-│ app.py       │ ─────────────▶ │        wait_for_you ⏸ ⇄ answer_question        │
-│ (Streamlit)  │ ◀───────────── │        save_results → BUGS.md / PROJECT_CONTEXT│
-└──────────────┘    findings    └────────────────────────────────────────────────┘
-```
+### 1. The big picture
 
-- **The brain never runs git or draws a screen.** The doors give it `ReviewItem`s and it gives back findings, so a GitHub pull-request door can be added later without changing it.
-- **Selective context, built per file** (`reviewer/context_engine.py`):
-  1. the whole function around the changed lines (Python `ast`),
-  2. the functions the change calls (`ast`, exact name lookup),
-  3. similar code from a Chroma vector index (pattern agent only).
+![The VS Code extension talks to a local server; git_items turns your choice into review items for the brain, which talks to OpenAI, the code index and your project's ai_review folder](docs/media/how-it-works-1-overview.svg)
 
-  The index is updated only for files whose hash changed.
-- **Three kinds of context**:
-  - code context (above),
-  - task context (commit messages, or the README in project mode),
-  - rules context (`ai_review/PROJECT_CONTEXT.md` plus `ai_review/skills/*.md`).
-- **Facts come from code, judgment from the LLM.** The LLM fills a structured `FindingDraft`. Our code adds the finding number, the agent name and the real file path.
+The brain never runs git and never draws a screen. The doors hand it `ReviewItem`s, and it hands back findings. That is why the VS Code extension could be added without changing anything inside the dashed box, and why a GitHub pull-request door can be added the same way later.
+
+### 2. One review, through the graph
+
+![load_project sends one task per file and agent in parallel; the reducer joins the findings; merge_results numbers them; wait_for_you pauses for your questions and Submit](docs/media/how-it-works-2-graph.svg)
+
+**Map, then reduce.**
+- `fan_out` sends one task per file and agent. At most 5 run at the same time.
+- The `operator.add` reducer joins their lists, and `merge_results` runs once, when all tasks are done.
+- `wait_for_you` uses `Command(goto=…)` to pick the next node from your reply.
+
+### 3. Inside one agent task
+
+![One agent task: the system message holds the agent's expertise, the human message holds the project context, skills, why, related code and the code under review last; one LLM call returns findings](docs/media/how-it-works-3-agent-task.svg)
+
+**Facts come from code, judgment comes from the LLM.**
+- The LLM never sees `id`, `agents` or `minor`, and its file path is replaced by the one our code knows.
+- Only one function, `review_with_llm`, calls the model, so the tests swap it for a free fake.
+
+### 4. One review, step by step
+
+1. In VS Code you choose what to review:
+   - uncommitted work
+   - this branch
+   - a pull request
+   - one file
+   - the whole project
+2. The extension starts the local server. `git_items.py` turns your choice into review items, the list of `.py` files and the "why" (commit messages, PR text or README). You see the price.
+3. `load_project` reads `ai_review/` and updates the code index. Unchanged files are skipped by their hash.
+4. `fan_out` starts one task per file and agent, at most 5 at the same time, while the progress bar follows.
+5. Each task finds its own context, builds the prompt and makes one LLM call.
+6. `merge_results` joins duplicates (🤝), sorts by severity and numbers the findings. They appear as colored lines, in the sidebar and in the Problems panel.
+7. `wait_for_you` pauses. You ask about any finding in the chat, and mark findings ✅ / ❌ with the lightbulb.
+8. On Submit:
+   - ✅ findings go to `ai_review/BUGS.md`,
+   - ❌ findings with a reason go to *Accepted choices*.
 
 ## Setup
 
@@ -155,14 +172,36 @@ node extension/scripts/integration.mjs               # the extension inside a re
   - more specialist agents if the eval shows they help.
 - **v3**: a browser extension that adds a review button to GitHub pull requests.
 
-## Project layout
+## Files and their jobs
 
-```
-reviewer/   state, merge, context_engine, project_files, prompts, agents, nodes, graph
-doors/      git_items (git → review items: uncommitted, branch, PR, file, project; cost),
-            server (FastAPI, for the extension), app (Streamlit page)
-extension/  the VS Code extension (TypeScript): src/, media/, test/, scripts/
-evals/      planted_bugs.py
-templates/  PROJECT_CONTEXT.md, skill.md
-tests/      one test file per module
-```
+| File | Job |
+|---|---|
+| **The brain · `reviewer/`** | |
+| `__init__.py` | The settings: models and data folder (from environment variables, with defaults) |
+| `state.py` | `Finding`, `ReviewItem`, `Skill`, `ReviewState` |
+| `merge.py` | Joins duplicates, marks 🤝 and minor, numbers the list |
+| `context_engine.py` | AST chunks, the Chroma index, the 3-part context |
+| `project_files.py` | Reads `PROJECT_CONTEXT.md` and skills, writes `BUGS.md` and Accepted choices |
+| `prompts.py` | Security and pattern prompts, the answer prompt |
+| `agents.py` | `security_agent` and `pattern_agent`: one file, one LLM call |
+| `nodes.py` | `load_project`, `merge_results`, `wait_for_you`, `answer_question`, `save_results` |
+| `graph.py` | Connects the nodes: `Send` fan-out, checkpointer |
+| **The doors · `doors/`** | |
+| `git_items.py` | Review items from git: uncommitted, branch, pull request (worktree), file, project; price |
+| `server.py` | The local FastAPI server the extension talks to: token, progress, cancel, ask, submit |
+| `app.py` | The Streamlit page (the first door, kept as a backup) |
+| **The VS Code extension · `extension/src/`** | |
+| `extension.ts` | The start point: commands, sidebar, lightbulb and chat, wired together |
+| `server.ts` · `api.ts` | Starts the Python server with a secret token, and talks to it over HTTP |
+| `pythonEnv.ts` | First run: finds Python, builds a private environment, installs the brain |
+| `review.ts` | One review: the price, the progress bar with Cancel, the results |
+| `findings.ts` · `diagnostics.ts` | Findings → colored lines and the Problems panel (line − 1!) |
+| `sidebar.ts` · `codeActions.ts` | The findings list and the 💡 lightbulb actions |
+| `session.ts` · `verdicts.ts` | The current review and your ✅ / ❌ marks, shared by every screen |
+| `chatView.ts` · `markdown.ts` | The chat panel, with answers turned into safe HTML |
+| **Support** | |
+| `extension/scripts/` | Packaging, the store icon, the real-VS-Code test, the demo recording and video |
+| `templates/` | Empty `PROJECT_CONTEXT.md` and `skill.md` to copy |
+| `tests/` · `extension/test/` | 113 Python tests + 28 extension tests, with a fake LLM (no API cost) |
+| `evals/planted_bugs.py` | 10 planted bugs: what does the reviewer really find? |
+| `docs/media/` | The demo video, screenshots and the "How it works" diagrams |

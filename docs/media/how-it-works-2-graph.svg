@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" role="img" aria-label="load_project uses Send to start one task per file and agent, four in parallel for two files. Their findings are joined by the reducer, merged, then the graph pauses at wait_for_you. Questions loop through answer_question; Submit goes to save_results and END.">
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.3; }
+    .hi { fill: #eef4ff; stroke: #2c64d1; stroke-width: 1.6; }
+    .ln { stroke: #57606a; stroke-width: 1.4; fill: none; }
+    .t { font: 600 13px Consolas, Menlo, monospace; fill: #1f2328; }
+    .t2 { font: 600 12px Consolas, Menlo, monospace; fill: #1f2328; }
+    .s { font: 400 11px "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .lab { font: 500 11px "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+  <rect class="bg" x="0.5" y="0.5" width="979" height="319" rx="12"/>
+
+  <rect class="box" x="10" y="101" width="56" height="28" rx="14"/>
+  <text class="lab" x="38" y="119" text-anchor="middle">START</text>
+  <path class="ln" d="M66 115 L90 115" marker-end="url(#a)"/>
+
+  <rect class="box" x="90" y="95" width="150" height="40" rx="7"/>
+  <text class="t" x="165" y="120" text-anchor="middle">load_project</text>
+
+  <text class="lab" x="390" y="22" text-anchor="middle">Send: 2 files × 2 agents = 4 tasks in parallel</text>
+  <rect class="box" x="310" y="33" width="160" height="34" rx="7"/>
+  <text class="t2" x="390" y="54" text-anchor="middle">security · a.py</text>
+  <rect class="box" x="310" y="75" width="160" height="34" rx="7"/>
+  <text class="t2" x="390" y="96" text-anchor="middle">pattern · a.py</text>
+  <rect class="box" x="310" y="117" width="160" height="34" rx="7"/>
+  <text class="t2" x="390" y="138" text-anchor="middle">security · b.py</text>
+  <rect class="box" x="310" y="159" width="160" height="34" rx="7"/>
+  <text class="t2" x="390" y="180" text-anchor="middle">pattern · b.py</text>
+  <text class="s" x="390" y="213" text-anchor="middle">raw_findings: the lists are joined (reducer)</text>
+
+  <path class="ln" d="M240 115 L310 50" marker-end="url(#a)"/>
+  <path class="ln" d="M240 115 L310 92" marker-end="url(#a)"/>
+  <path class="ln" d="M240 115 L310 134" marker-end="url(#a)"/>
+  <path class="ln" d="M240 115 L310 176" marker-end="url(#a)"/>
+  <path class="ln" d="M470 50 L540 115" marker-end="url(#a)"/>
+  <path class="ln" d="M470 92 L540 115" marker-end="url(#a)"/>
+  <path class="ln" d="M470 134 L540 115" marker-end="url(#a)"/>
+  <path class="ln" d="M470 176 L540 115" marker-end="url(#a)"/>
+
+  <rect class="box" x="540" y="95" width="150" height="40" rx="7"/>
+  <text class="t" x="615" y="120" text-anchor="middle">merge_results</text>
+  <path class="ln" d="M615 135 L615 245" marker-end="url(#a)"/>
+  <text class="lab" x="623" y="195">#1 #2 #3, sorted, 🤝 marked</text>
+
+  <rect class="hi" x="540" y="245" width="150" height="40" rx="7"/>
+  <text class="t" x="615" y="270" text-anchor="middle">wait_for_you ⏸</text>
+  <text class="s" x="615" y="303" text-anchor="middle">interrupt: the graph pauses</text>
+
+  <rect class="box" x="790" y="245" width="170" height="40" rx="7"/>
+  <text class="t" x="875" y="270" text-anchor="middle">answer_question</text>
+  <path class="ln" d="M690 258 L790 258" marker-end="url(#a)"/>
+  <text class="lab" x="740" y="251" text-anchor="middle">"why #2?"</text>
+  <path class="ln" d="M790 273 L690 273" marker-end="url(#a)"/>
+  <text class="lab" x="740" y="289" text-anchor="middle">answer</text>
+
+  <rect class="box" x="330" y="245" width="150" height="40" rx="7"/>
+  <text class="t" x="405" y="270" text-anchor="middle">save_results</text>
+  <path class="ln" d="M540 265 L480 265" marker-end="url(#a)"/>
+  <text class="lab" x="510" y="257" text-anchor="middle">Submit</text>
+  <text class="s" x="405" y="303" text-anchor="middle">BUGS.md + Accepted choices</text>
+
+  <rect class="box" x="230" y="251" width="56" height="28" rx="14"/>
+  <text class="lab" x="258" y="269" text-anchor="middle">END</text>
+  <path class="ln" d="M330 265 L286 265" marker-end="url(#a)"/>
+</svg>
